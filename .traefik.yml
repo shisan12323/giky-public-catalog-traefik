@@ -1,0 +1,6 @@
+displayName: Giky public media catalog gateway
+type: middleware
+import: github.com/shisan12323/giky-public-catalog-traefik
+summary: Forward read-only public Giky API catalog requests without client credentials.
+testData:
+  catalogPath: /api/catalog

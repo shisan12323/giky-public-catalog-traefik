@@ -1,0 +1,27 @@
+name: Verify Traefik Yaegi catalog middleware
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify Go contracts
+        run: go test ./...
+      - name: Retrieve and verify official Traefik release
+        run: |
+          mkdir -p "$RUNNER_TEMP/traefik-validation"
+          cd "$RUNNER_TEMP/traefik-validation"
+          curl --fail --silent --show-error --location --max-time 60 -o traefik.tgz https://github.com/traefik/traefik/releases/download/v3.8.0/traefik_v3.8.0_linux_amd64.tar.gz
+          echo '266f4b02a3c9d16880c6d913053c6358df8163e296b6f0899ed4544d0a742bd6  traefik.tgz' | sha256sum --check
+          tar -xzf traefik.tgz traefik
+      - name: Verify native Traefik with a synthetic loopback server
+        run: |
+          sudo unshare --net bash -ec '
+            ip link set lo up
+            exec runuser -u "$1" -- python3 "$2" "$3"
+          ' bash "$(id -un)" "$PWD/verify-native.py" "$RUNNER_TEMP/traefik-validation/traefik"

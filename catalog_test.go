@@ -1,4 +1,4 @@
-package publiccatalog
+package giky_public_catalog_traefik
 
 import (
 	"context"
